@@ -1,0 +1,143 @@
+{
+  "workbook": "differential_inversions",
+  "activeTabs": [
+    "Decimalisation 1i",
+    "Reaction Complex 2i",
+    "Square Root",
+    "Holographic Principle",
+    "Lambda Alternate 1.",
+    "Lambda Alternate 2"
+  ],
+  "Decimalisation_1i": {
+    "static_inputs": {
+      "b8_product_price_point": 5.00
+    },
+    "unknown_variables": {
+      "b2": null, 
+      "b3_percentage": null
+    },
+    "inherited_imports": {
+      "a8_selling_into_usd": "Lambda_Alternate_1.exports.e16",
+      "c8_selling_into_gbp": "Lambda_Alternate_2.exports.e16"
+    },
+    "logic": {
+      "b5_nuclear_ratio": "unknown_variables.b2 + (unknown_variables.b3_percentage / 100)"
+    }
+  },
+  "Reaction_Complex_2i": {
+    "inherited_imports": {
+      "base_a1": "Decimalisation_1i.exports.a1",
+      "base_b3": "Decimalisation_1i.exports.b3",
+      "base_c3": "Decimalisation_1i.exports.c3"
+    },
+    "matrix_logic": {
+      "description": "Sequential differential wave calculation using dynamic column multipliers.",
+      "column_multiplier_start": 5, 
+      "column_mapping": {
+        "G": { "multiplier": 5 },
+        "H": { "multiplier": 6 },
+        "I": { "multiplier": 7 },
+        "J": { "multiplier": 8 },
+        "K": { "multiplier": 9 },
+        "L": { "multiplier": 10 },
+        "M": { "multiplier": 11 }
+      },
+      "row_formulas": {
+        "row_3": "inherited_imports.base_a1 * current_column.multiplier",
+        "row_4": "inherited_imports.base_b3 * current_column.multiplier",
+        "row_5": "inherited_imports.base_c3 * current_column.multiplier",
+        "row_2": "current_column.row_4 - current_column.row_3",
+        "row_6": "current_column.row_3 - current_column.row_4",
+        "row_1": "(current_column+5).row_6 - (current_column+4).row_5 - (current_column+3).row_4 - (current_column+2).row_3 - (current_column+1).row_2",
+        "row_7": "(current_column+5).row_2 - (current_column+4).row_3 - (current_column+3).row_4 - (current_column+2).row_5 - (current_column+1).row_6"
+      }
+    }
+  },
+  "Square_Root": {
+    "inherited_imports": {
+      "b1_reaction_import": "Reaction_Complex_2i.exports.b4",
+      "b4_decimalisation_import": "Decimalisation_1i.exports.b2"
+    },
+    "matrix_logic": {
+      "description": "Passthrough routing block staging specific variables from prior matrices.",
+      "routing": {
+        "b1": "inherited_imports.b1_reaction_import",
+        "b4": "inherited_imports.b4_decimalisation_import"
+      }
+    }
+  },
+  "Holographic_Principle": {
+    "constants": {
+      "b13_lambda_L": 1.14
+    },
+    "inherited_imports": {
+      "b4_S_variable": "Square_Root.routing.b4",
+      "b8_N_variable": "Square_Root.routing.b1"
+    },
+    "matrix_logic": {
+      "description": "Applies the Lambda power ratio to the staged S and N variables for Re-Decimalisation.",
+      "re_decimalisation_S": {
+        "a4": "Math.pow(inherited_imports.b4_S_variable, constants.b13_lambda_L)",
+        "c4": "Math.pow(inherited_imports.b4_S_variable, constants.b13_lambda_L)"
+      },
+      "re_decimalisation_N": {
+        "a8": "Math.pow(inherited_imports.b8_N_variable, constants.b13_lambda_L)",
+        "c8": "Math.pow(inherited_imports.b8_N_variable, constants.b13_lambda_L)"
+      }
+    }
+  },
+  "Lambda_Alternate_1": {
+    "constants": {
+      "lambda": 1.14
+    },
+    "inherited_imports": {
+      "b2_low": "Square_Root.routing.b4",
+      "holo_c4_S": "Holographic_Principle.re_decimalisation_S.c4",
+      "holo_c8_N": "Holographic_Principle.re_decimalisation_N.c8"
+    },
+    "unknown_variables": {
+      "a2_high": null 
+    },
+    "matrix_logic": {
+      "base_differentials": {
+        "c2_diff_input": "unknown_variables.a2_high - inherited_imports.b2_low",
+        "holo_diff": "inherited_imports.holo_c4_S - inherited_imports.holo_c8_N"
+      },
+      "column_F_wave_powers": {
+        "f4": "base_differentials.c2_diff_input",
+        "f5": "Math.pow(column_F_wave_powers.f4, constants.lambda)",
+        "f6": "Math.pow(column_F_wave_powers.f5, constants.lambda)",
+        "f16": "Math.pow(Math.pow(column_F_wave_powers.f13, constants.lambda), -(base_differentials.holo_diff * 1.1))"
+      },
+      "column_E_wave_counts": {
+        "e16_export": "(Math.pow(Math.pow(column_E_wave_counts.e15, (column_E_wave_counts.e15 - column_E_wave_counts.e4)), -constants.lambda)) / (Math.pow(column_E_wave_counts.e6, -column_F_wave_powers.f16))"
+      }
+    },
+    "exports": {
+      "e16": "matrix_logic.column_E_wave_counts.e16_export"
+    }
+  },
+  "Lambda_Alternate_2": {
+    "constants": {
+      "lambda": 1.14
+    },
+    "inherited_imports": {
+      "a2_high": "Square_Root.routing.b4",
+      "b2_low": "Square_Root.routing.b1",
+      "holo_c4_S": "Holographic_Principle.re_decimalisation_S.c4",
+      "holo_c8_N": "Holographic_Principle.re_decimalisation_N.c8"
+    },
+    "matrix_logic": {
+      "base_differentials": {
+        "c2_diff_input": "inherited_imports.a2_high - inherited_imports.b2_low",
+        "holo_diff": "inherited_imports.holo_c4_S - inherited_imports.holo_c8_N"
+      },
+      "column_E_wave_counts": {
+        "e16_export": "(Math.pow(Math.pow(column_E_wave_counts.e15, (column_E_wave_counts.e15 - column_E_wave_counts.e4)), -constants.lambda)) / (Math.pow(column_E_wave_counts.e6, -column_F_wave_powers.f16))"
+      }
+    },
+    "exports": {
+      "e16": "matrix_logic.column_E_wave_counts.e16_export"
+    }
+  }
+}
