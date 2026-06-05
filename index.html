@@ -26,60 +26,54 @@
 
     <amre-differential-inversions></amre-differential-inversions>
 
-    <script type="module">
-        class AMREDifferentialInversions extends HTMLElement {
-            constructor() {
-                super();
-                this.attachShadow({ mode: 'open' });
-            }
-
-            async connectedCallback() {
-                this.renderLoading();
-                try {
-                    const response = await fetch('./logic_matrix.json');
-                    if (!response.ok) throw new Error("Matrix fetch failed");
-                    const matrix = await response.json();
-                    this.renderUI(matrix);
-                } catch (error) {
-                    this.renderError(error);
-                }
-            }
-
-            renderLoading() {
-                this.shadowRoot.innerHTML = `<p style="color: #8b949e;">[System] Initiating multi-tab matrix fetch sequence...</p>`;
-            }
-
-            renderError(error) {
-                this.shadowRoot.innerHTML = `<p style="color: #f85149;">[System Error] ${error.message}. Ensure local server is running.</p>`;
-            }
-
-            renderUI(matrix) {
-                this.shadowRoot.innerHTML = `
-                    <style>
-                        .matrix-panel { background-color: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 20px; max-width: 800px; }
-                        .tab-bar { display: flex; gap: 10px; border-bottom: 1px solid #30363d; padding-bottom: 10px; margin-bottom: 20px; }
-                        .tab { background: #21262d; border: 1px solid #30363d; color: #c9d1d9; padding: 5px 15px; border-radius: 4px; cursor: pointer; font-family: inherit; font-size: 0.85rem;}
-                        .tab.active { background: #a371f7; color: #fff; border-color: #a371f7; }
-                        .blueprint-view { background: #000; padding: 15px; border-radius: 4px; overflow-x: auto; color: #3fb950; font-size: 0.85rem; border-left: 3px solid #3fb950; }
-                    </style>
-
-                    <div class="matrix-panel">
-                        <div class="tab-bar">
-                            <button class="tab active">Decimalisation 1i</button>
-                            <button class="tab">Reaction Complex</button>
-                            <button class="tab">Lambda Alternate</button>
-                        </div>
-                        
-                        <div class="blueprint-view">
-                            // Matrix Loaded Successfully. Awaiting JS Evaluator Engine.
-                            <br><br>
-                            ${JSON.stringify(matrix.activeTabs, null, 2)}
-                        </div>
-                    </div>
-                `;
-            }
+<script type="module">
+    class AMREDifferentialInversions extends HTMLElement {
+        constructor() {
+            super();
+            this.attachShadow({ mode: 'open' });
+            this.state = { activeTab: 'Decimalisation 1i' };
         }
-        customElements.define('amre-differential-inversions', AMREDifferentialInversions);
-    </script>
+
+        async connectedCallback() {
+            const response = await fetch('./logic_matrix.json');
+            this.matrix = await response.json();
+            this.render();
+        }
+
+        switchTab(tabName) {
+            this.state.activeTab = tabName;
+            this.render();
+        }
+
+        render() {
+            this.shadowRoot.innerHTML = `
+                <style>
+                    .matrix-panel { background-color: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 20px; max-width: 800px; }
+                    .tab-bar { display: flex; gap: 10px; border-bottom: 1px solid #30363d; padding-bottom: 10px; margin-bottom: 20px; }
+                    .tab { background: #21262d; border: 1px solid #30363d; color: #c9d1d9; padding: 5px 15px; border-radius: 4px; cursor: pointer; }
+                    .tab.active { background: #a371f7; color: #fff; border-color: #a371f7; }
+                    .content { background: #000; padding: 15px; border-radius: 4px; color: #3fb950; }
+                </style>
+                <div class="matrix-panel">
+                    <div class="tab-bar">
+                        ${this.matrix.activeTabs.map(t => `
+                            <button class="tab ${this.state.activeTab === t ? 'active' : ''}">${t}</button>
+                        `).join('')}
+                    </div>
+                    <div class="content">
+                        <h3>Displaying: ${this.state.activeTab}</h3>
+                        <p>// Injecting Calculus Engine for ${this.state.activeTab}...</p>
+                    </div>
+                </div>
+            `;
+
+            // Add Click Listeners
+            this.shadowRoot.querySelectorAll('.tab').forEach((btn, i) => {
+                btn.addEventListener('click', () => this.switchTab(this.matrix.activeTabs[i]));
+            });
+        }
+    }
+    customElements.define('amre-differential-inversions', AMREDifferentialInversions);
+</script>
 </body>
 </html>
