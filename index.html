@@ -36,7 +36,8 @@
                     variables: {
                         b2: 5.00 // Default baseline inherited from B8
                     },
-                    computed: {}
+                    computed: {},
+                    liveRates: null // Added to store the fetched rates
                 };
             }
 
@@ -47,10 +48,31 @@
                     if (!response.ok) throw new Error("Matrix fetch failed");
                     this.matrix = await response.json();
                     
+                    // Fetch live rates before calculating
+                    await this.fetchLiveCurrency();
                     this.runCalculusEngine();
                     this.render();
                 } catch (error) {
                     this.shadowRoot.innerHTML = `<p style="color: #f85149;">[System Error] ${error.message}. Ensure local server is running.</p>`;
+                }
+            }
+
+            async fetchLiveCurrency() {
+                try {
+                    // Fetch real-time rates
+                    const usdRes = await fetch(this.matrix.Decimalisation_1i.external_sources.a3_usd_gbp);
+                    const gbpRes = await fetch(this.matrix.Decimalisation_1i.external_sources.c3_gbp_usd);
+                    const usdData = await usdRes.json();
+                    const gbpData = await gbpRes.json();
+
+                    // Update state with live values
+                    this.state.liveRates = {
+                        a3: usdData.rates.GBP,
+                        c3: gbpData.rates.USD
+                    };
+                } catch (e) {
+                    console.error("Live fetch failed, defaulting to base rates");
+                    this.state.liveRates = { a3: 0.80125, c3: 1.2478 };
                 }
             }
 
@@ -65,17 +87,19 @@
                 this.render(); 
             }
 
-            runCalculusEngine() {
+            async runCalculusEngine() {
+                // Must ensure live rates are loaded before calculating
+                if(!this.state.liveRates) await this.fetchLiveCurrency();
+                
                 const vars = this.state.variables;
+                const rates = this.state.liveRates;
                 const lambda_L = 1.14; 
                 
-                // --- PURE ARCHITECTURE IMPORTS (Pulled dynamically from JSON) ---
+                // --- PURE ARCHITECTURE IMPORTS (Pulled dynamically from JSON & Live Rates) ---
                 const dec_a1 = this.matrix.Decimalisation_1i.unknown_variables.a1_baseline; 
-                const dec_a3_usd_gbp = this.matrix.Decimalisation_1i.unknown_variables.a3_usd_gbp;
-                const dec_c3_gbp_usd = this.matrix.Decimalisation_1i.unknown_variables.c3_gbp_usd;
                 
                 // Nuclear Ratio Calculus: B3 = (A3^1.14) + (C3^-1.14)
-                const dec_b3 = Math.pow(dec_a3_usd_gbp, lambda_L) + Math.pow(dec_c3_gbp_usd, -lambda_L);
+                const dec_b3 = Math.pow(rates.a3, lambda_L) + Math.pow(rates.c3, -lambda_L);
 
                 const lambda_1_a2_high = this.matrix.Lambda_Alternate_1.unknown_variables.a2_high; 
                 const reaction_b4 = this.matrix.Reaction_Complex_2i.exports.b4;        
@@ -180,7 +204,7 @@
                     Reaction_Complex_2i: {
                         base_a1: dec_a1.toFixed(2),
                         base_b3: dec_b3.toFixed(2),
-                        base_c3: dec_c3_gbp_usd.toFixed(2),
+                        base_c3: rates.c3.toFixed(2),
                         export_b4: reaction_b4.toFixed(2)
                     },
                     Square_Root: {
