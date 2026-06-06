@@ -34,8 +34,7 @@
                 this.state = { 
                     activeTab: 'Decimalisation 1i',
                     variables: {
-                        b2: 10.00,          
-                        b3_percentage: 5.0  
+                        b2: 5.00 // Default baseline inherited from B8
                     },
                     computed: {}
                 };
@@ -70,43 +69,118 @@
                 const vars = this.state.variables;
                 const lambda_L = 1.14; 
                 
-                // --- ADMIN STAGING FROM JSON IMPORTS ---
-                const dec_a1 = 1.0; 
-                const dec_c3 = 1.0;
-                const lambda_1_a2_high = 20.00;
-                const reaction_b4 = 5.00; 
+                // --- STRICT XLS MAPPING IMPORTS ---
+                const dec_a1 = 0.00; // Confirmed empty/0 via Reaction Complex Row 3
+                const dec_a3_usd_gbp = 0.80125;
+                const dec_c3_gbp_usd = 1.2478;
+                
+                // Nuclear Ratio Calculus: B3 = (A3^1.14) + (C3^-1.14)
+                const dec_b3 = Math.pow(dec_a3_usd_gbp, lambda_L) + Math.pow(dec_c3_gbp_usd, -lambda_L);
 
-                // Phase 1: Decimalisation
-                const b5_nuclear_ratio = vars.b2 + (vars.b3_percentage / 100);
+                const lambda_1_a2_high = 5.9435; // Extracted from Lambda Alternate 1!A2
+                const reaction_b4 = 6.00;        // Extracted from Reaction Complex!B4
 
-                // Phase 2 & 3: Reaction Complex & Square Root
+                // --- PHASE 1: Decimalisation ---
+                // B5 = B2 + B3%
+                const b5_profit_margin = vars.b2 + (dec_b3 / 100);
+
+                // --- PHASE 2 & 3: Reaction Complex & Square Root ---
                 const staging_S = vars.b2;       
                 const staging_N = reaction_b4;   
 
-                // Phase 4: Holographic Principle
-                const holo_S = Math.pow(staging_S, lambda_L);
-                const holo_N = Math.pow(staging_N, lambda_L);
-                const holo_diff = holo_S - holo_N;
+                // --- PHASE 4: Holographic Principle ---
+                const holo_S = Math.pow(staging_S, lambda_L); 
+                const holo_N = Math.pow(staging_N, lambda_L); 
+                const holo_diff = holo_S - holo_N;            
 
-                // Phase 5: Lambda Alternate 1
-                const L1_diff_input = lambda_1_a2_high - vars.b2;
-                const e16_usd_export = Math.pow(L1_diff_input, lambda_L) / (holo_diff !== 0 ? holo_diff : 1);
+                // --- PHASE 5: Lambda Alternate 1 (1:1 12-Stage Matrix) ---
+                const L1_a2 = lambda_1_a2_high;
+                const L1_b2 = staging_S; 
+                const L1_c2 = L1_a2 - L1_b2;
+                const L1_base_add = L1_a2 + (L1_b2 / 2); 
 
-                // Phase 6: Lambda Alternate 2
-                const L2_diff_input = vars.b2 - reaction_b4; 
-                const e16_gbp_export = Math.pow(L2_diff_input, lambda_L) / (holo_diff !== 0 ? holo_diff : 1);
+                // Column F (Wave Powers)
+                const L1_f4 = L1_c2;
+                const L1_f5 = Math.pow(L1_f4, lambda_L);
+                const L1_f6 = Math.pow(L1_f5, lambda_L);
+                const L1_f7 = Math.pow(L1_f6, -(holo_diff * 0.3));
+                const L1_f8 = Math.pow(L1_f7, lambda_L);
+                const L1_f9 = Math.pow(L1_f8, -(holo_diff * 0.5));
+                const L1_f10 = Math.pow(L1_f9, lambda_L);
+                const L1_f11 = Math.pow(L1_f10, lambda_L);
+                const L1_f12 = Math.pow(L1_f11, lambda_L);
+                const L1_f13 = Math.pow(L1_f12, lambda_L);
+                const L1_f14 = Math.pow(L1_f13, lambda_L);
+                const L1_f15 = Math.pow(L1_f14, -(holo_diff * 1.1));
+                const L1_f16 = L1_f15;
 
-                // State Storage for all Tabs
+                // Column E (Wave Counts)
+                const L1_e4 = Math.pow(L1_c2, -lambda_L) + L1_base_add;
+                const L1_e5 = L1_base_add + L1_f5;
+                const L1_e6 = L1_e5 + L1_f6;
+                const L1_e7 = L1_e6 - L1_f7;
+                const L1_e8 = L1_e7 + L1_f8;
+                const L1_e9 = L1_e8 - L1_f9;
+                const L1_e10 = L1_e9 + L1_f10;
+                const L1_e11 = L1_e10 + L1_f11;
+                const L1_e12 = L1_e11 + L1_f12;
+                const L1_e13 = L1_e12 + L1_f13;
+                const L1_e14 = L1_e13 + L1_f14;
+                const L1_e15 = L1_e14 - L1_f15;
+                
+                // Final E16 Calculation
+                const L1_e16 = (Math.pow(Math.pow(L1_e15, (L1_e15 - L1_e4)), -lambda_L)) / Math.pow(L1_e6, -L1_f16);
+
+                // --- PHASE 6: Lambda Alternate 2 (1:1 12-Stage Matrix) ---
+                const L2_a2 = staging_S; 
+                const L2_b2 = staging_N; 
+                const L2_c2 = L2_a2 - L2_b2;
+                const L2_base_add = L2_a2 + (L2_b2 / 2);
+
+                // Column F (Wave Powers)
+                const L2_f4 = L2_c2;
+                const L2_f5 = Math.pow(L2_f4, lambda_L);
+                const L2_f6 = Math.pow(L2_f5, lambda_L);
+                const L2_f7 = Math.pow(L2_f6, -(holo_diff * 0.3));
+                const L2_f8 = Math.pow(L2_f7, lambda_L);
+                const L2_f9 = Math.pow(L2_f8, -(holo_diff * 0.5));
+                const L2_f10 = Math.pow(L2_f9, lambda_L);
+                const L2_f11 = Math.pow(L2_f10, lambda_L);
+                const L2_f12 = Math.pow(L2_f11, lambda_L);
+                const L2_f13 = Math.pow(L2_f12, lambda_L);
+                const L2_f14 = Math.pow(L2_f13, lambda_L);
+                const L2_f15 = Math.pow(L2_f14, -(holo_diff * 1.1));
+                const L2_f16 = L2_f15;
+
+                // Column E (Wave Counts)
+                const L2_e4 = Math.pow(L2_c2, -lambda_L) + L2_base_add;
+                const L2_e5 = L2_base_add + L2_f5;
+                const L2_e6 = L2_e5 + L2_f6;
+                const L2_e7 = L2_e6 - L2_f7;
+                const L2_e8 = L2_e7 + L2_f8;
+                const L2_e9 = L2_e8 - L2_f9;
+                const L2_e10 = L2_e9 + L2_f10;
+                const L2_e11 = L2_e10 + L2_f11;
+                const L2_e12 = L2_e11 + L2_f12;
+                const L2_e13 = L2_e12 + L2_f13;
+                const L2_e14 = L2_e13 + L2_f14;
+                const L2_e15 = L2_e14 - L2_f15;
+                
+                // Final E16 Calculation
+                const L2_e16 = (Math.pow(Math.pow(L2_e15, (L2_e15 - L2_e4)), -lambda_L)) / Math.pow(L2_e6, -L2_f16);
+
+                // --- State Storage for all Tabs ---
                 this.state.computed = {
                     Decimalisation_1i: {
-                        b5_nuclear_ratio: b5_nuclear_ratio.toFixed(4),
-                        a8_selling_usd: e16_usd_export.toFixed(4),
-                        c8_selling_gbp: e16_gbp_export.toFixed(4)
+                        b5_profit_margin: b5_profit_margin.toFixed(4),
+                        a8_selling_usd: isNaN(L1_e16) ? 'ERR' : L1_e16.toExponential(4),
+                        c8_selling_gbp: isNaN(L2_e16) ? 'ERR' : L2_e16.toExponential(4),
+                        nuclear_ratio: dec_b3.toFixed(4)
                     },
                     Reaction_Complex_2i: {
                         base_a1: dec_a1.toFixed(2),
-                        base_b3: vars.b3_percentage.toFixed(2),
-                        base_c3: dec_c3.toFixed(2),
+                        base_b3: dec_b3.toFixed(2),
+                        base_c3: dec_c3_gbp_usd.toFixed(2),
                         export_b4: reaction_b4.toFixed(2)
                     },
                     Square_Root: {
@@ -119,12 +193,12 @@
                         diff: holo_diff.toFixed(4)
                     },
                     Lambda_Alternate_1: {
-                        diff_input: L1_diff_input.toFixed(4),
-                        e16_export: e16_usd_export.toFixed(4)
+                        diff_input: L1_c2.toFixed(4),
+                        e16_export: isNaN(L1_e16) ? 'ERR' : L1_e16.toExponential(4)
                     },
                     Lambda_Alternate_2: {
-                        diff_input: L2_diff_input.toFixed(4),
-                        e16_export: e16_gbp_export.toFixed(4)
+                        diff_input: L2_c2.toFixed(4),
+                        e16_export: isNaN(L2_e16) ? 'ERR' : L2_e16.toExponential(4)
                     }
                 };
             }
@@ -134,17 +208,17 @@
                 const computed = this.state.computed.Decimalisation_1i;
                 return `
                     <div class="input-group">
-                        <label>Variable B2 (Baseline)</label>
+                        <label>Variable B2 (Product Price Point)</label>
                         <input type="number" step="0.01" data-key="b2" value="${vars.b2}">
                     </div>
-                    <div class="input-group">
-                        <label>Variable B3 (Percentage %)</label>
-                        <input type="number" step="0.1" data-key="b3_percentage" value="${vars.b3_percentage}">
-                    </div>
                     <hr class="divider">
+                    <div class="output-group">
+                        <span class="label">Calculated Nuclear Ratio (B3):</span>
+                        <span class="value">${computed.nuclear_ratio}</span>
+                    </div>
                     <div class="output-group highlight">
-                        <span class="label">Nuclear Ratio Output (B5):</span>
-                        <span class="value">${computed.b5_nuclear_ratio}</span>
+                        <span class="label">Profit Margin (B5):</span>
+                        <span class="value">${computed.b5_profit_margin}</span>
                     </div>
                     <hr class="divider">
                     <div class="output-group highlight">
