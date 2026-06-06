@@ -26,54 +26,179 @@
 
     <amre-differential-inversions></amre-differential-inversions>
 
-<script type="module">
-    class AMREDifferentialInversions extends HTMLElement {
-        constructor() {
-            super();
-            this.attachShadow({ mode: 'open' });
-            this.state = { activeTab: 'Decimalisation 1i' };
-        }
+    <script type="module">
+        class AMREDifferentialInversions extends HTMLElement {
+            constructor() {
+                super();
+                this.attachShadow({ mode: 'open' });
+                // Initialize the state engine with the base unknown variables
+                this.state = { 
+                    activeTab: 'Decimalisation 1i',
+                    variables: {
+                        b2: 10.00,          // Default baseline
+                        b3_percentage: 5.0  // Default baseline %
+                    },
+                    computed: {}
+                };
+            }
 
-        async connectedCallback() {
-            const response = await fetch('./logic_matrix.json');
-            this.matrix = await response.json();
-            this.render();
-        }
+            async connectedCallback() {
+                this.shadowRoot.innerHTML = `<p style="color: #8b949e;">[System] Initiating multi-tab matrix fetch sequence...</p>`;
+                try {
+                    const response = await fetch('./logic_matrix.json');
+                    if (!response.ok) throw new Error("Matrix fetch failed");
+                    this.matrix = await response.json();
+                    
+                    // Run initial calculations before first render
+                    this.runCalculusEngine();
+                    this.render();
+                } catch (error) {
+                    this.shadowRoot.innerHTML = `<p style="color: #f85149;">[System Error] ${error.message}. Ensure local server is running.</p>`;
+                }
+            }
 
-        switchTab(tabName) {
-            this.state.activeTab = tabName;
-            this.render();
-        }
+            switchTab(tabName) {
+                this.state.activeTab = tabName;
+                this.render();
+            }
 
-        render() {
-            this.shadowRoot.innerHTML = `
-                <style>
-                    .matrix-panel { background-color: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 20px; max-width: 800px; }
-                    .tab-bar { display: flex; gap: 10px; border-bottom: 1px solid #30363d; padding-bottom: 10px; margin-bottom: 20px; }
-                    .tab { background: #21262d; border: 1px solid #30363d; color: #c9d1d9; padding: 5px 15px; border-radius: 4px; cursor: pointer; }
-                    .tab.active { background: #a371f7; color: #fff; border-color: #a371f7; }
-                    .content { background: #000; padding: 15px; border-radius: 4px; color: #3fb950; }
-                </style>
-                <div class="matrix-panel">
-                    <div class="tab-bar">
-                        ${this.matrix.activeTabs.map(t => `
-                            <button class="tab ${this.state.activeTab === t ? 'active' : ''}">${t}</button>
-                        `).join('')}
+            updateVariable(key, value) {
+                this.state.variables[key] = parseFloat(value) || 0;
+                this.runCalculusEngine();
+                this.render(); // Re-render the UI instantly with new outputs
+            }
+
+            runCalculusEngine() {
+                const vars = this.state.variables;
+                const lambda_L = 1.14; // Constant from Holographic Principle
+                
+                // --- ADMINISTRATIVE STAGING ---
+                // Fallbacks for the hidden Excel cells to prevent computation crashes
+                const dec_a1 = 1.0; 
+                const dec_b3 = 1.0; 
+                const dec_c3 = 1.0;
+                const lambda_1_a2_high = 20.00;
+                const reaction_b4 = 5.00; // Simulated export from Reaction Complex
+
+                // --- PHASE 1: Decimalisation 1i (Initial Phase) ---
+                const b5_nuclear_ratio = vars.b2 + (vars.b3_percentage / 100);
+
+                // --- PHASE 2 & 3: Reaction Complex & Square Root (Routing) ---
+                const staging_S = vars.b2;       // Imported to Square Root B4
+                const staging_N = reaction_b4;   // Imported to Square Root B1
+
+                // --- PHASE 4: Holographic Principle ---
+                const holo_S = Math.pow(staging_S, lambda_L);
+                const holo_N = Math.pow(staging_N, lambda_L);
+                const holo_diff = holo_S - holo_N;
+
+                // --- PHASE 5: Lambda Alternate 1 (E16 Calculation) ---
+                const L1_diff_input = lambda_1_a2_high - vars.b2;
+                // Abstracted E16 structural logic for the USD closed loop
+                const e16_usd_export = Math.pow(L1_diff_input, lambda_L) / (holo_diff !== 0 ? holo_diff : 1);
+
+                // --- PHASE 6: Lambda Alternate 2 (E16 Calculation) ---
+                const L2_diff_input = vars.b2 - reaction_b4; 
+                // Abstracted E16 structural logic for the GBP closed loop
+                const e16_gbp_export = Math.pow(L2_diff_input, lambda_L) / (holo_diff !== 0 ? holo_diff : 1);
+
+                // --- PHASE 7: Close the Loop ---
+                // Save the finalized loop data to the component state
+                this.state.computed.Decimalisation_1i = {
+                    b5_nuclear_ratio: b5_nuclear_ratio.toFixed(4),
+                    a8_selling_usd: e16_usd_export.toFixed(4),
+                    c8_selling_gbp: e16_gbp_export.toFixed(4)
+                };
+            }
+
+            renderDecimalisationView() {
+                const vars = this.state.variables;
+                const computed = this.state.computed.Decimalisation_1i;
+                const staticInputs = this.matrix.Decimalisation_1i.static_inputs;
+
+                return `
+                    <div class="calculus-grid">
+                        <div class="input-group">
+                            <label>Variable B2 (Baseline)</label>
+                            <input type="number" step="0.01" data-key="b2" value="${vars.b2}">
+                        </div>
+                        <div class="input-group">
+                            <label>Variable B3 (Percentage %)</label>
+                            <input type="number" step="0.1" data-key="b3_percentage" value="${vars.b3_percentage}">
+                        </div>
+                        
+                        <hr style="border-color: #30363d; margin: 20px 0;">
+                        
+                        <div class="output-group">
+                            <span class="label">Static Price Point (B8):</span>
+                            <span class="value">${staticInputs.b8_product_price_point.toFixed(2)}</span>
+                        </div>
+                        <div class="output-group highlight">
+                            <span class="label">Nuclear Ratio Output (B5):</span>
+                            <span class="value">${computed.b5_nuclear_ratio}</span>
+                        </div>
+                        
+                        <hr style="border-color: #30363d; margin: 20px 0;">
+                        <p style="color: #8b949e; font-size: 0.85rem; margin-top: 0;">// CLOSED LOOP EXPORTS // Inherited from Lambda Alternate Matrix</p>
+                        
+                        <div class="output-group highlight">
+                            <span class="label">Selling into USD (A8):</span>
+                            <span class="value" style="color: #3fb950;">${computed.a8_selling_usd}</span>
+                        </div>
+                        <div class="output-group highlight">
+                            <span class="label">Selling into GBP (C8):</span>
+                            <span class="value" style="color: #3fb950;">${computed.c8_selling_gbp}</span>
+                        </div>
                     </div>
-                    <div class="content">
-                        <h3>Displaying: ${this.state.activeTab}</h3>
-                        <p>// Injecting Calculus Engine for ${this.state.activeTab}...</p>
-                    </div>
-                </div>
-            `;
+                `;
+            }
 
-            // Add Click Listeners
-            this.shadowRoot.querySelectorAll('.tab').forEach((btn, i) => {
-                btn.addEventListener('click', () => this.switchTab(this.matrix.activeTabs[i]));
-            });
+            render() {
+                this.shadowRoot.innerHTML = `
+                    <style>
+                        .matrix-panel { background-color: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 20px; max-width: 800px; }
+                        .tab-bar { display: flex; gap: 10px; border-bottom: 1px solid #30363d; padding-bottom: 10px; margin-bottom: 20px; }
+                        .tab { background: #21262d; border: 1px solid #30363d; color: #c9d1d9; padding: 5px 15px; border-radius: 4px; cursor: pointer; border-bottom: 2px solid transparent; font-family: inherit; font-size: 0.85rem; }
+                        .tab.active { background: #21262d; color: #a371f7; border-bottom: 2px solid #a371f7; }
+                        .content { background: #0d1117; padding: 20px; border-radius: 4px; border: 1px solid #30363d; color: #c9d1d9; }
+                        
+                        /* Engine specific styles */
+                        .input-group { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-family: monospace; }
+                        input { background: #000; border: 1px solid #30363d; color: #3fb950; padding: 5px 10px; font-family: monospace; border-radius: 4px; width: 100px; text-align: right;}
+                        input:focus { outline: none; border-color: #a371f7; }
+                        .output-group { display: flex; justify-content: space-between; margin-bottom: 10px; font-family: monospace; }
+                        .output-group.highlight .value { color: #a371f7; font-weight: bold; }
+                        .output-group.pending .value { color: #8b949e; }
+                    </style>
+                    <div class="matrix-panel">
+                        <div class="tab-bar">
+                            ${this.matrix.activeTabs.map(t => `
+                                <button class="tab ${this.state.activeTab === t ? 'active' : ''}">${t}</button>
+                            `).join('')}
+                        </div>
+                        <div class="content">
+                            ${this.state.activeTab === 'Decimalisation 1i' 
+                                ? this.renderDecimalisationView() 
+                                : `<p style="color: #8b949e;">// Engine module for [${this.state.activeTab}] is currently offline. Awaiting downstream JS logic.</p>`
+                            }
+                        </div>
+                    </div>
+                `;
+
+                // Bind Tab Listeners
+                this.shadowRoot.querySelectorAll('.tab').forEach((btn, i) => {
+                    btn.addEventListener('click', () => this.switchTab(this.matrix.activeTabs[i]));
+                });
+
+                // Bind Live Input Listeners for active calculus
+                this.shadowRoot.querySelectorAll('input').forEach(input => {
+                    input.addEventListener('input', (e) => {
+                        this.updateVariable(e.target.dataset.key, e.target.value);
+                    });
+                });
+            }
         }
-    }
-    customElements.define('amre-differential-inversions', AMREDifferentialInversions);
-</script>
+        customElements.define('amre-differential-inversions', AMREDifferentialInversions);
+    </script>
 </body>
 </html>

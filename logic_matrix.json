@@ -13,8 +13,10 @@
       "b8_product_price_point": 5.00
     },
     "unknown_variables": {
-      "b2": null, 
-      "b3_percentage": null
+      "a1_baseline": 1.00,
+      "b2": 10.00, 
+      "b3_percentage": 5.00,
+      "c3_baseline": 1.00
     },
     "inherited_imports": {
       "a8_selling_into_usd": "Lambda_Alternate_1.exports.e16",
@@ -26,9 +28,9 @@
   },
   "Reaction_Complex_2i": {
     "inherited_imports": {
-      "base_a1": "Decimalisation_1i.exports.a1",
-      "base_b3": "Decimalisation_1i.exports.b3",
-      "base_c3": "Decimalisation_1i.exports.c3"
+      "base_a1": "Decimalisation_1i.unknown_variables.a1_baseline",
+      "base_b3": "Decimalisation_1i.unknown_variables.b3_percentage",
+      "base_c3": "Decimalisation_1i.unknown_variables.c3_baseline"
     },
     "matrix_logic": {
       "description": "Sequential differential wave calculation using dynamic column multipliers.",
@@ -51,12 +53,15 @@
         "row_1": "(current_column+5).row_6 - (current_column+4).row_5 - (current_column+3).row_4 - (current_column+2).row_3 - (current_column+1).row_2",
         "row_7": "(current_column+5).row_2 - (current_column+4).row_3 - (current_column+3).row_4 - (current_column+2).row_5 - (current_column+1).row_6"
       }
+    },
+    "exports": {
+      "b4_simulated": 5.00
     }
   },
   "Square_Root": {
     "inherited_imports": {
-      "b1_reaction_import": "Reaction_Complex_2i.exports.b4",
-      "b4_decimalisation_import": "Decimalisation_1i.exports.b2"
+      "b1_reaction_import": "Reaction_Complex_2i.exports.b4_simulated",
+      "b4_decimalisation_import": "Decimalisation_1i.unknown_variables.b2"
     },
     "matrix_logic": {
       "description": "Passthrough routing block staging specific variables from prior matrices.",
@@ -96,7 +101,7 @@
       "holo_c8_N": "Holographic_Principle.re_decimalisation_N.c8"
     },
     "unknown_variables": {
-      "a2_high": null 
+      "a2_high": 20.00 
     },
     "matrix_logic": {
       "base_differentials": {
