@@ -13,24 +13,25 @@
       "b8_product_price_point": 5.00
     },
     "unknown_variables": {
-      "a1_baseline": 1.00,
-      "b2": 10.00, 
-      "b3_percentage": 5.00,
-      "c3_baseline": 1.00
+      "a1_baseline": 0.00,
+      "a3_usd_gbp": 0.80125,
+      "b2": 5.00,
+      "c3_gbp_usd": 1.2478
     },
     "inherited_imports": {
       "a8_selling_into_usd": "Lambda_Alternate_1.exports.e16",
       "c8_selling_into_gbp": "Lambda_Alternate_2.exports.e16"
     },
     "logic": {
-      "b5_nuclear_ratio": "unknown_variables.b2 + (unknown_variables.b3_percentage / 100)"
+      "b3_nuclear_ratio_formula": "Math.pow(unknown_variables.a3_usd_gbp, 1.14) + Math.pow(unknown_variables.c3_gbp_usd, -1.14)",
+      "b5_profit_margin": "unknown_variables.b2 + (logic.b3_nuclear_ratio_formula / 100)"
     }
   },
   "Reaction_Complex_2i": {
     "inherited_imports": {
       "base_a1": "Decimalisation_1i.unknown_variables.a1_baseline",
-      "base_b3": "Decimalisation_1i.unknown_variables.b3_percentage",
-      "base_c3": "Decimalisation_1i.unknown_variables.c3_baseline"
+      "base_b3": "Decimalisation_1i.logic.b3_nuclear_ratio_formula",
+      "base_c3": "Decimalisation_1i.unknown_variables.c3_gbp_usd"
     },
     "matrix_logic": {
       "description": "Sequential differential wave calculation using dynamic column multipliers.",
@@ -55,12 +56,12 @@
       }
     },
     "exports": {
-      "b4_simulated": 5.00
+      "b4": 6.00
     }
   },
   "Square_Root": {
     "inherited_imports": {
-      "b1_reaction_import": "Reaction_Complex_2i.exports.b4_simulated",
+      "b1_reaction_import": "Reaction_Complex_2i.exports.b4",
       "b4_decimalisation_import": "Decimalisation_1i.unknown_variables.b2"
     },
     "matrix_logic": {
@@ -101,7 +102,7 @@
       "holo_c8_N": "Holographic_Principle.re_decimalisation_N.c8"
     },
     "unknown_variables": {
-      "a2_high": 20.00 
+      "a2_high": 5.9435 
     },
     "matrix_logic": {
       "base_differentials": {

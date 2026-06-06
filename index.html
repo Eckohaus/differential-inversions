@@ -69,16 +69,16 @@
                 const vars = this.state.variables;
                 const lambda_L = 1.14; 
                 
-                // --- STRICT XLS MAPPING IMPORTS ---
-                const dec_a1 = 0.00; // Confirmed empty/0 via Reaction Complex Row 3
-                const dec_a3_usd_gbp = 0.80125;
-                const dec_c3_gbp_usd = 1.2478;
+                // --- PURE ARCHITECTURE IMPORTS (Pulled dynamically from JSON) ---
+                const dec_a1 = this.matrix.Decimalisation_1i.unknown_variables.a1_baseline; 
+                const dec_a3_usd_gbp = this.matrix.Decimalisation_1i.unknown_variables.a3_usd_gbp;
+                const dec_c3_gbp_usd = this.matrix.Decimalisation_1i.unknown_variables.c3_gbp_usd;
                 
                 // Nuclear Ratio Calculus: B3 = (A3^1.14) + (C3^-1.14)
                 const dec_b3 = Math.pow(dec_a3_usd_gbp, lambda_L) + Math.pow(dec_c3_gbp_usd, -lambda_L);
 
-                const lambda_1_a2_high = 5.9435; // Extracted from Lambda Alternate 1!A2
-                const reaction_b4 = 6.00;        // Extracted from Reaction Complex!B4
+                const lambda_1_a2_high = this.matrix.Lambda_Alternate_1.unknown_variables.a2_high; 
+                const reaction_b4 = this.matrix.Reaction_Complex_2i.exports.b4;        
 
                 // --- PHASE 1: Decimalisation ---
                 // B5 = B2 + B3%
